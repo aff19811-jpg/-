@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>にゃんこ日本の歴史クイズ｜縄文〜平安</title>
+<style>
+  :root{
+    --paper:#FBF6EA; --paper2:#F3EAD6; --ink:#2A2622; --ink-soft:#5a5148;
+    --shu:#E24A3B; --ai:#2E5A7A; --gold:#E3A93A; --green:#6FA060;
+    --n:#9AA0A6; --r:#4C8DD6; --sr:#A05FD6; --ssr:#E3A93A; --ur:#E24A8B;
+    --shadow:0 6px 0 rgba(42,38,34,.12), 0 12px 28px rgba(42,38,34,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","BIZ UDPGothic","Yu Gothic Medium","游ゴシック体","Yu Gothic",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12px 12px, rgba(42,38,34,.04) 2px, transparent 2.5px) 0 0/28px 28px,
+      var(--paper);
+    min-height:100vh; padding:16px; line-height:1.55;
+    display:flex; justify-content:center; align-items:flex-start;
+  }
+  .wrap{width:100%; max-width:520px}
+  .card{
+    background:var(--paper); border:3px solid var(--ink); border-radius:22px;
+    box-shadow:var(--shadow); padding:22px 20px; margin-bottom:16px;
+  }
+  h1{font-size:1.5rem; margin:.2em 0; text-align:center; letter-spacing:.02em}
+  .sub{text-align:center; color:var(--ink-soft); font-size:.9rem; margin-bottom:4px}
+  .era-tag{
+    display:inline-block; background:var(--ai); color:#fff; font-size:.72rem;
+    padding:2px 10px; border-radius:999px; margin:0 auto; letter-spacing:.06em;
+  }
+  .center{text-align:center}
+  .mascot{width:150px; height:auto; margin:6px auto 2px; display:block; filter:drop-shadow(0 4px 0 rgba(42,38,34,.1))}
+  button{font-family:inherit; cursor:pointer}
+  .btn{
+    display:block; width:100%; border:3px solid var(--ink); border-radius:16px;
+    background:var(--paper2); color:var(--ink); font-size:1.05rem; font-weight:700;
+    padding:15px 16px; margin:10px 0; text-align:center;
+    box-shadow:0 5px 0 var(--ink); transition:transform .06s, box-shadow .06s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink)}
+  .btn.primary{background:var(--shu); color:#fff}
+  .btn.gold{background:var(--gold); color:#3a2c08}
+  .btn.ghost{background:var(--paper); box-shadow:0 5px 0 rgba(42,38,34,.35); border-color:var(--ink-soft)}
+  .btn.small{font-size:.92rem; padding:11px}
+  .hidden{display:none !important}
+
+  /* quiz */
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:.85rem}
+  .pill{background:var(--ink); color:var(--paper); border-radius:999px; padding:4px 12px; font-weight:700}
+  .pill.score{background:var(--green); color:#fff}
+  .progress{height:10px; background:var(--paper2); border:2px solid var(--ink); border-radius:999px; overflow:hidden; margin-bottom:16px}
+  .progress > i{display:block; height:100%; background:var(--shu); width:0; transition:width .3s}
+  .q-num{color:var(--shu); font-weight:700; font-size:.85rem; letter-spacing:.08em}
+  .q-text{font-size:1.18rem; font-weight:700; margin:6px 0 18px; line-height:1.5}
+  .choice{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    border:3px solid var(--ink); border-radius:14px; background:var(--paper);
+    padding:13px 14px; margin:9px 0; font-size:1.02rem; font-weight:600;
+    box-shadow:0 4px 0 rgba(42,38,34,.18); transition:transform .05s;
+  }
+  .choice:active{transform:translateY(2px)}
+  .choice .idx{
+    flex:0 0 30px; height:30px; border-radius:50%; background:var(--paper2);
+    border:2px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:.95rem;
+  }
+  .choice.correct{background:#DBF0DA; border-color:var(--green)}
+  .choice.correct .idx{background:var(--green); color:#fff; border-color:var(--green)}
+  .choice.wrong{background:#F7DCD8; border-color:var(--shu)}
+  .choice.wrong .idx{background:var(--shu); color:#fff; border-color:var(--shu)}
+  .choice.dim{opacity:.5}
+  .choice[disabled]{cursor:default}
+  .feedback{margin-top:14px; padding:14px; border-radius:14px; border:3px solid var(--ink); font-weight:700; display:flex; align-items:center; gap:10px}
+  .feedback.ok{background:#DBF0DA; border-color:var(--green)}
+  .feedback.ng{background:#F7DCD8; border-color:var(--shu)}
+  .feedback .mk{font-size:1.6rem; line-height:1}
+  .feedback small{display:block; font-weight:600; color:var(--ink-soft); margin-top:2px; font-size:.85rem}
+
+  /* result */
+  .big-score{font-size:3.4rem; font-weight:800; text-align:center; color:var(--shu); line-height:1}
+  .big-score span{font-size:1.4rem; color:var(--ink)}
+  .rank-badge{text-align:center; font-size:1.35rem; font-weight:800; margin:8px 0 2px}
+  .ticket-note{text-align:center; background:var(--paper2); border:3px dashed var(--gold); border-radius:14px; padding:12px; margin:14px 0; font-weight:700}
+
+  /* gacha */
+  .gacha-stage{position:relative; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+  .capsule{width:150px; height:150px; position:relative; margin-bottom:8px}
+  .capsule svg{width:100%; height:100%}
+  .shake{animation:shake .5s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  .reveal{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(.2); opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1); opacity:1}}
+  .cat-big{width:180px; height:auto; margin:0 auto}
+  .cat-name{font-size:1.4rem; font-weight:800; margin-top:6px}
+  .rarity{display:inline-block; color:#fff; font-weight:800; padding:3px 14px; border-radius:999px; letter-spacing:.1em; font-size:.95rem}
+  .r-N{background:var(--n)} .r-R{background:var(--r)} .r-SR{background:var(--sr)} .r-SSR{background:var(--ssr); color:#3a2c08} 
+  .r-UR{background:linear-gradient(90deg,var(--gold),var(--ur),var(--ai)); }
+  .new-badge{display:inline-block; background:var(--shu); color:#fff; font-weight:800; font-size:.75rem; padding:2px 10px; border-radius:999px; margin-left:8px; transform:rotate(-6deg)}
+  .dupe-badge{display:inline-block; background:var(--ink-soft); color:#fff; font-weight:700; font-size:.75rem; padding:2px 10px; border-radius:999px; margin-left:8px}
+  .cat-desc{font-size:.9rem; color:var(--ink-soft); margin-top:8px; min-height:2.4em}
+  .sparkle{position:absolute; font-size:1.3rem; pointer-events:none; animation:spk .8s ease-out forwards}
+  @keyframes spk{from{transform:scale(0); opacity:1}to{transform:scale(1.6) translateY(-30px); opacity:0}}
+  .tickets-left{font-weight:800; color:var(--shu); font-size:1.05rem}
+
+  /* collection */
+  .col-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px}
+  .col-count{font-weight:800; color:var(--shu)}
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  .cell{border:3px solid var(--ink); border-radius:14px; background:var(--paper2); padding:6px 4px; text-align:center; position:relative}
+  .cell.locked{opacity:.55}
+  .cell svg{width:100%; height:auto; display:block}
+  .cell .cn{font-size:.66rem; font-weight:700; margin-top:2px; line-height:1.15; height:2.3em; overflow:hidden}
+  .cell .rt{position:absolute; top:3px; right:3px; font-size:.55rem; font-weight:800; color:#fff; padding:0 5px; border-radius:6px}
+  .cell.locked .cn{color:var(--ink-soft)}
+  .qmark{font-size:2.4rem; font-weight:800; color:var(--ink-soft)}
+  .save-box{margin-top:16px; border:3px dashed var(--ai); border-radius:14px; padding:12px 14px; background:#EEF3F7}
+  .save-box .lead{font-weight:800; font-size:.9rem; margin:0 0 4px; color:var(--ai)}
+  .save-box .note{font-size:.78rem; color:var(--ink-soft); margin:0 0 10px; line-height:1.5}
+  .save-row{display:flex; gap:8px}
+  .save-row .btn{margin:0; flex:1; font-size:.9rem; padding:11px}
+  .btn.ai{background:var(--ai); color:#fff}
+  .save-status{text-align:center; font-weight:700; font-size:.85rem; margin-top:8px; min-height:1.2em; color:var(--green)}
+  .complete-banner{background:linear-gradient(90deg,var(--gold),var(--ur)); color:#fff; border:3px solid var(--ink); border-radius:14px; padding:12px; text-align:center; font-weight:800; margin-bottom:12px}
+  @media(max-width:400px){.grid{grid-template-columns:repeat(3,1fr)}}
+  footer{text-align:center; color:var(--ink-soft); font-size:.72rem; padding:6px 0 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TITLE ============ -->
+  <section id="title" class="card center">
+    <div class="era-tag">縄文〜平安（１巻〜４巻）</div>
+    <h1>にゃんこ 日本の歴史クイズ</h1>
+    <p class="sub">ぜんぶで30問。ネコはかせを目ざそう！</p>
+    <div id="mascot" class="mascot"></div>
+    <button class="btn primary" onclick="startQuiz()">クイズをはじめる</button>
+    <button class="btn ghost small" onclick="showCollection('title')">🐾 ネコアルバムを見る（<span id="titleCount">0</span>／20）</button>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="card hidden">
+    <div class="topbar">
+      <span class="pill" id="qCounter">第1問 / 30</span>
+      <span class="pill score" id="qScore">正解 0</span>
+    </div>
+    <div class="progress"><i id="qBar"></i></div>
+    <div class="q-num" id="qEra">縄文時代</div>
+    <div class="q-text" id="qText"></div>
+    <div id="qChoices"></div>
+    <div id="qFeedback" class="feedback hidden"></div>
+    <button id="qNext" class="btn primary hidden" onclick="nextQuestion()">つぎへ →</button>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="card center hidden">
+    <p class="sub">けっか はっぴょう</p>
+    <div class="big-score"><span id="rScore">0</span> <span>/ 30 問せいかい</span></div>
+    <div class="rank-badge" id="rRank"></div>
+    <div id="rMsg" class="sub" style="margin-top:6px"></div>
+    <div class="ticket-note">🎫 ガチャチケットを <span id="rTickets">0</span> 枚 ゲット！<br><small style="font-weight:600;color:var(--ink-soft)">正解数でふえるよ（最大3枚）</small></div>
+    <button class="btn gold" onclick="goGacha()">ネコガチャを引く！</button>
+    <button class="btn ghost small" onclick="restart()">もういちど挑戦する</button>
+  </section>
+
+  <!-- ============ GACHA ============ -->
+  <section id="gacha" class="card center hidden">
+    <div class="topbar">
+      <span class="pill">🎫 のこり <span id="gTickets">0</span> 枚</span>
+      <span class="pill score">アルバム <span id="gCount">0</span>／20</span>
+    </div>
+    <div class="gacha-stage" id="gStage"></div>
+    <div id="gButtons"></div>
+  </section>
+
+  <!-- ============ COLLECTION (ALBUM) ============ -->
+  <section id="collection" class="card hidden">
+    <div class="col-head">
+      <h1 style="font-size:1.2rem;margin:0">🐾 ネコアルバム</h1>
+      <span class="col-count"><span id="cCount">0</span> / 20 体</span>
+    </div>
+    <div id="cComplete" class="complete-banner hidden">🎉 コンプリート！ぜんぶのネコを集めたね！</div>
+    <div class="grid" id="cGrid"></div>
+
+    <div class="save-box">
+      <p class="lead">💾 セーブ（保存）について</p>
+      <p class="note">集めたネコは、この端末（ブラウザ）に<b>自動で保存</b>されます。別のパソコンやタブレットでも続きから遊びたいときや、バックアップを取りたいときは、下のボタンでセーブデータを書き出して、あとで読み込んでね。</p>
+      <div class="save-row">
+        <button class="btn ai" onclick="exportSave()">⬇ 書き出す</button>
+        <button class="btn ghost" onclick="document.getElementById('importFile').click()">⬆ 読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importSave(this)">
+      <div class="save-status" id="saveStatus"></div>
+    </div>
+
+    <button class="btn ghost small" style="margin-top:14px" id="cBack" onclick="backFromCollection()">もどる</button>
+  </section>
+
+  <footer>日本の歴史クイズ（６年生むけ・自習用）｜作：あずさ</footer>
+</div>
+
+<script>
+/* ============================================================
+   ネコSVG ジェネレーター（添付のネコをベースにした線画）
+   ============================================================ */
+const INK="#201c1c";
+function auraRays(kind){
+  const cx=120, cy=142, R1=98, R2=138;
+  const rainbow=["#E3A93A","#E24A8B","#7A5AA6","#2E7AB0","#6FA060"];
+  let s='<g opacity="0.92">';
+  for(let i=0;i<18;i++){
+    const a=(i*20)*Math.PI/180;
+    const tipx=cx+Math.cos(a)*R2, tipy=cy+Math.sin(a)*R2;
+    const b1x=cx+Math.cos(a-0.05)*R1, b1y=cy+Math.sin(a-0.05)*R1;
+    const b2x=cx+Math.cos(a+0.05)*R1, b2y=cy+Math.sin(a+0.05)*R1;
+    const col = kind==="rainbow" ? rainbow[i%rainbow.length] : "#F2D98F";
+    s+=`<path d="M${b1x.toFixed(1)},${b1y.toFixed(1)} L${tipx.toFixed(1)},${tipy.toFixed(1)} L${b2x.toFixed(1)},${b2y.toFixed(1)} Z" fill="${col}"/>`;
+  }
+  return s+'</g>';
+}
+function catSVG(cat){
+  const body = cat.body || "#FFFFFF";
+  const behind = (cat.aura?auraRays(cat.aura):"") + (cat.behind||"");
+  const ears =
+    `<path d="M64,76 L74,26 L106,70 Z" fill="${body}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`+
+    `<path d="M176,76 L166,26 L134,70 Z" fill="${body}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  const bodyEl = `<ellipse cx="120" cy="144" rx="99" ry="92" fill="${body}" stroke="${INK}" stroke-width="7"/>`;
+  let eyes;
+  if(cat.eyes==="closed"){
+    eyes = `<path d="M84,122 q10,9 20,0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`+
+           `<path d="M136,122 q10,9 20,0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  } else if(cat.eyes==="hollow"){
+    eyes = `<ellipse cx="94" cy="122" rx="8" ry="12" fill="#3a332c" stroke="${INK}" stroke-width="4"/>`+
+           `<ellipse cx="146" cy="122" rx="8" ry="12" fill="#3a332c" stroke="${INK}" stroke-width="4"/>`;
+  } else {
+    eyes = `<circle cx="94" cy="124" r="9" fill="${INK}"/><circle cx="146" cy="124" r="9" fill="${INK}"/>`;
+  }
+  let mouth;
+  if(cat.mouth==="o"){
+    mouth = `<ellipse cx="120" cy="160" rx="9" ry="12" fill="#3a332c" stroke="${INK}" stroke-width="4"/>`;
+  } else {
+    mouth = `<path d="M104,152 Q112,164 120,153 Q128,164 136,152" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`+
+            `<path d="M114,155 Q120,152 126,155 Q126,173 120,177 Q114,173 114,155 Z" fill="#E4636B" stroke="${INK}" stroke-width="3.5"/>`;
+  }
+  const feet =
+    `<path d="M74,222 L82,240 L90,224 L98,240 L106,224" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`+
+    `<path d="M134,224 L142,240 L150,224 L158,240 L166,224" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 240 264" xmlns="http://www.w3.org/2000/svg">${behind}${ears}${bodyEl}${eyes}${mouth}${feet}${cat.extra||""}</svg>`;
+}
+
+/* ============================================================
+   ネコ 20体（レア度・描き分け・歴史の豆知識）
+   ============================================================ */
+const CATS = [
+  {id:0, name:"のらネコ", rarity:"N", body:"#FFFFFF", extra:"",
+   desc:"すべてのはじまり。ふつうのネコ。"},
+  {id:1, name:"縄文ネコ", rarity:"N", body:"#B08C6A",
+   extra:`<path d="M52,196 q-9,3 -9,15 q0,14 9,17 l0,3 18,0 0,-3 q9,-3 9,-17 q0,-12 -9,-15 Z" fill="#8a5a3b" stroke="${INK}" stroke-width="4"/>`+
+         `<path d="M44,205 h27 M44,214 h27" stroke="${INK}" stroke-width="2.5" opacity=".65"/>`+
+         `<path d="M94,182 l8,-7 8,7 8,-7 8,7 8,-7" fill="none" stroke="${INK}" stroke-width="3" opacity=".5"/>`,
+   desc:"縄文土器を持つネコ。縄目もようがトレードマーク。"},
+  {id:2, name:"弥生ネコ", rarity:"N", body:"#E9D8A0",
+   extra:`<path d="M196,116 q20,26 12,74" fill="none" stroke="#B78A3A" stroke-width="4"/>`+
+         `<g fill="#E4C24E" stroke="${INK}" stroke-width="1.6">`+
+         `<ellipse cx="205" cy="128" rx="5" ry="8"/><ellipse cx="210" cy="146" rx="5" ry="8"/>`+
+         `<ellipse cx="211" cy="166" rx="5" ry="8"/><ellipse cx="209" cy="186" rx="5" ry="8"/></g>`,
+   desc:"稲穂をかかえるネコ。米づくりで村がゆたかに。"},
+  {id:3, name:"貝塚ネコ", rarity:"N", body:"#C7C2B8",
+   extra:`<g stroke="${INK}" stroke-width="3" fill="#EEE7D8">`+
+         `<path d="M56,214 q11,-15 22,0 q-11,5 -22,0 Z"/>`+
+         `<path d="M60,213 l2,-10 M67,213 l0,-12 M74,213 l-2,-10" stroke-width="2" fill="none"/>`+
+         `<path d="M162,220 q9,-12 18,0 q-9,4 -18,0 Z"/></g>`,
+   desc:"貝がらの山のそばにすむネコ。ゴミすて場は今の宝ものだ。"},
+  {id:4, name:"埴輪ネコ", rarity:"R", body:"#C6743E", eyes:"hollow", mouth:"o",
+   extra:`<circle cx="120" cy="196" r="6" fill="#3a332c" stroke="${INK}" stroke-width="3"/>`,
+   desc:"古墳をかざった焼きものネコ。目と口はぽっかりあな。"},
+  {id:5, name:"古墳ネコ", rarity:"R", body:"#7FA06A",
+   extra:`<g fill="#6E8E58" stroke="${INK}" stroke-width="4"><ellipse cx="120" cy="50" rx="20" ry="14"/>`+
+         `<path d="M110,58 L104,80 136,80 130,58 Z"/></g>`,
+   desc:"前方後円墳のかたちをのせたネコ。大王のお墓は大きいぞ。"},
+  {id:6, name:"小野妹子ネコ", rarity:"R", body:"#E7D4A6",
+   extra:`<path d="M74,84 L120,40 L166,84 q-46,-18 -92,0 Z" fill="#C6A467" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`+
+         `<path d="M148,206 q22,3 40,-3 q-8,20 -40,12 Z" fill="#9C6B3F" stroke="${INK}" stroke-width="4"/>`+
+         `<line x1="168" y1="182" x2="168" y2="205" stroke="${INK}" stroke-width="3"/>`+
+         `<path d="M168,184 l14,6 -14,6 Z" fill="#E7D4A6" stroke="${INK}" stroke-width="2"/>`,
+   desc:"遣隋使として海をわたったネコ。中国と対等をめざした。"},
+  {id:7, name:"法隆寺ネコ", rarity:"R", body:"#D8C6A6",
+   extra:`<g fill="#8C6B48" stroke="${INK}" stroke-width="3" stroke-linejoin="round">`+
+         `<path d="M100,74 h40 l-6,-12 -28,0 Z"/><rect x="106" y="54" width="28" height="10"/>`+
+         `<path d="M104,54 h32 l-5,-11 -22,0 Z"/><rect x="110" y="36" width="20" height="9"/>`+
+         `<path d="M108,36 h24 l-4,-10 -16,0 Z"/><line x1="120" y1="26" x2="120" y2="14" stroke-width="3"/>`+
+         `<circle cx="120" cy="12" r="3"/></g>`,
+   desc:"五重塔をのせたネコ。世界で一番古い木の建物といわれる。"},
+  {id:8, name:"藤原鎌足ネコ", rarity:"R", body:"#C7B4D4",
+   extra:`<path d="M104,80 q14,-50 32,0 q-16,-9 -32,0 Z" fill="${INK}"/>`,
+   desc:"中大兄皇子とともに蘇我氏をたおしたネコ。藤原氏のご先祖。"},
+  {id:9, name:"行基ネコ", rarity:"R", body:"#C68F6A",
+   extra:`<path d="M74,150 L150,214" stroke="#8a4b2a" stroke-width="15" stroke-linecap="round" opacity=".9"/>`+
+         `<line x1="196" y1="118" x2="196" y2="230" stroke="#7a5a3a" stroke-width="6" stroke-linecap="round"/>`+
+         `<g fill="none" stroke="#C9A24B" stroke-width="3"><circle cx="196" cy="110" r="8"/><path d="M188,106 v8 M204,106 v8"/></g>`,
+   desc:"橋や道もつくり、大仏づくりを助けたネコ僧。"},
+  {id:10, name:"卑弥呼ネコ", rarity:"SR", body:"#FFFFFF",
+   extra:`<path d="M66,94 q54,-32 108,0" fill="none" stroke="#C13B2E" stroke-width="7" stroke-linecap="round"/>`+
+         `<path d="M120,58 l-6,-14 12,0 Z" fill="#C13B2E" stroke="${INK}" stroke-width="3"/>`+
+         `<g><circle cx="184" cy="196" r="15" fill="#C9A24B" stroke="${INK}" stroke-width="4"/>`+
+         `<circle cx="184" cy="196" r="7" fill="#E4D28A" stroke="${INK}" stroke-width="2"/>`+
+         `<line x1="184" y1="211" x2="184" y2="228" stroke="${INK}" stroke-width="4"/></g>`+
+         `<g fill="#7A5AA6" stroke="${INK}" stroke-width="2">`+
+         `<circle cx="98" cy="186" r="4"/><circle cx="112" cy="191" r="4"/><circle cx="128" cy="191" r="4"/><circle cx="142" cy="186" r="4"/></g>`,
+   desc:"銅鏡を持つ女王ネコ。邪馬台国を「まじない」でおさめた。"},
+  {id:11, name:"中大兄皇子ネコ", rarity:"SR", body:"#E5E0D4",
+   extra:`<line x1="70" y1="98" x2="170" y2="98" stroke="#F2ECDD" stroke-width="9" stroke-linecap="round"/>`+
+         `<path d="M70,98 h100" stroke="${INK}" stroke-width="1.5" opacity=".35"/>`+
+         `<circle cx="120" cy="98" r="7" fill="#C13B2E" stroke="${INK}" stroke-width="2"/>`+
+         `<line x1="176" y1="120" x2="222" y2="70" stroke="#B7BBC1" stroke-width="6" stroke-linecap="round"/>`+
+         `<line x1="170" y1="126" x2="182" y2="114" stroke="#6b4a2a" stroke-width="7" stroke-linecap="round"/>`,
+   desc:"大化の改新の主役ネコ。のちの天智天皇。"},
+  {id:12, name:"大仏ネコ", rarity:"SR", body:"#C9A94A", eyes:"closed",
+   extra:`<g fill="#B99A3E" stroke="${INK}" stroke-width="1.5">`+
+         `<circle cx="88" cy="98" r="5"/><circle cx="100" cy="92" r="5"/><circle cx="112" cy="88" r="5"/>`+
+         `<circle cx="124" cy="88" r="5"/><circle cx="136" cy="92" r="5"/><circle cx="148" cy="98" r="5"/>`+
+         `<circle cx="96" cy="106" r="5"/><circle cx="120" cy="100" r="5"/><circle cx="144" cy="106" r="5"/></g>`+
+         `<circle cx="120" cy="116" r="3" fill="#fff" stroke="${INK}" stroke-width="2"/>`,
+   desc:"東大寺の大仏になったネコ。らほつ（つぶつぶ頭）がじまん。"},
+  {id:13, name:"桓武天皇ネコ", rarity:"SR", body:"#D3C3A6",
+   extra:`<path d="M96,82 q24,-26 48,0 q-6,6 -12,4 q-12,-14 -24,0 q-6,2 -12,-4 Z" fill="${INK}"/>`+
+         `<path d="M140,70 q16,2 8,20 q-10,-2 -8,-20 Z" fill="${INK}"/>`+
+         `<g stroke="#C13B2E" stroke-width="6" stroke-linecap="round">`+
+         `<line x1="150" y1="204" x2="150" y2="232"/><line x1="186" y1="204" x2="186" y2="232"/>`+
+         `<line x1="144" y1="206" x2="192" y2="206"/><line x1="148" y1="214" x2="188" y2="214"/></g>`,
+   desc:"都を平安京へうつしたネコ。ここから平安時代がはじまる。"},
+  {id:14, name:"坂上田村麻呂ネコ", rarity:"SR", body:"#7C8B99",
+   extra:`<path d="M80,96 q40,-40 80,0 q-8,-4 -16,-2 q-24,-20 -48,0 q-8,-2 -16,2 Z" fill="#4A5560" stroke="${INK}" stroke-width="4"/>`+
+         `<path d="M104,58 q16,-22 32,0 q-16,-9 -32,0 Z" fill="#E3A93A" stroke="${INK}" stroke-width="3"/>`+
+         `<path d="M74,182 q46,20 92,0 l0,10 q-46,20 -92,0 Z" fill="#5a6773" stroke="${INK}" stroke-width="3" opacity=".85"/>`+
+         `<line x1="178" y1="118" x2="220" y2="72" stroke="#B7BBC1" stroke-width="6" stroke-linecap="round"/>`,
+   desc:"よろいとかぶとのネコ武将。征夷大将軍として東北へ。"},
+  {id:15, name:"聖徳太子ネコ", rarity:"SSR", body:"#6E5498",
+   extra:`<path d="M92,84 q28,-30 56,0 q-6,6 -12,4 q-16,-16 -32,0 q-6,2 -12,-4 Z" fill="${INK}"/>`+
+         `<path d="M132,60 q10,-6 8,10 q-6,-4 -8,-10 Z" fill="${INK}"/>`+
+         `<rect x="112" y="176" width="16" height="52" rx="5" fill="#EAD9BC" stroke="${INK}" stroke-width="4"/>`+
+         `<path d="M110,168 q10,12 20,0" fill="none" stroke="${INK}" stroke-width="3" opacity=".55"/>`,
+   desc:"冠位十二階と十七条の憲法をつくったネコ。笏（しゃく）を手に。"},
+  {id:16, name:"聖武天皇ネコ", rarity:"SSR", body:"#E5B144", aura:"gold",
+   extra:`<rect x="90" y="70" width="60" height="12" rx="2" fill="${INK}"/>`+
+         `<rect x="86" y="80" width="68" height="8" rx="3" fill="#E3A93A" stroke="${INK}" stroke-width="3"/>`+
+         `<g stroke="${INK}" stroke-width="2"><line x1="96" y1="83" x2="96" y2="96"/><line x1="120" y1="83" x2="120" y2="98"/><line x1="144" y1="83" x2="144" y2="96"/></g>`+
+         `<g fill="#E3D08A"><circle cx="96" cy="98" r="3"/><circle cx="120" cy="100" r="3"/><circle cx="144" cy="98" r="3"/></g>`,
+   desc:"仏教の力で国を守ろうとしたネコ天皇。大仏づくりを命じた。"},
+  {id:17, name:"鑑真ネコ", rarity:"SSR", body:"#B99A78", eyes:"closed",
+   extra:`<path d="M76,148 L152,214" stroke="#6b4a3a" stroke-width="15" stroke-linecap="round" opacity=".92"/>`+
+         `<path d="M84,180 q36,18 72,0" fill="none" stroke="#7a5a4a" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>`,
+   desc:"何度も遭難しながら海をわたったネコ僧。唐招提寺を建てた。"},
+  {id:18, name:"藤原道長ネコ", rarity:"SSR", body:"#8B3A38",
+   behind:`<circle cx="182" cy="66" r="36" fill="#F3EAC8" stroke="#E0D3A0" stroke-width="2"/>`,
+   extra:`<path d="M104,80 q14,-46 32,0 q-16,-9 -32,0 Z" fill="${INK}"/>`+
+         `<path d="M118,176 h14 l4,52 -22,0 Z" fill="#EAD9BC" stroke="${INK}" stroke-width="4"/>`,
+   desc:"「この世をば…」とうたったネコ。摂関政治の全盛をきずいた。"},
+  {id:19, name:"紫式部ネコ", rarity:"UR", body:"#F1E6D0", aura:"rainbow",
+   extra:`<path d="M50,132 q-6,58 10,108 l14,-6 q-14,-48 -8,-102 Z" fill="#221e1a"/>`+
+         `<path d="M190,132 q6,58 -10,108 l-14,-6 q14,-48 8,-102 Z" fill="#221e1a"/>`+
+         `<g stroke="${INK}" stroke-width="2">`+
+         `<path d="M60,214 q60,26 120,0 l0,10 q-60,26 -120,0 Z" fill="#C13B57"/>`+
+         `<path d="M66,222 q54,22 108,0 l0,8 q-54,22 -108,0 Z" fill="#E3A93A"/>`+
+         `<path d="M72,229 q48,18 96,0 l0,7 q-48,18 -96,0 Z" fill="#4C8DA0"/></g>`+
+         `<line x1="176" y1="118" x2="202" y2="82" stroke="#7a5a3a" stroke-width="5" stroke-linecap="round"/>`+
+         `<path d="M202,82 l7,-10 -13,4 Z" fill="#2a2622"/>`,
+   desc:"十二単をまとい、筆をとるネコ。『源氏物語』を書きあげた。"}
+];
+
+/* ガチャのレア度確率（合計100） */
+const RARITY_ODDS = {UR:3, SSR:12, SR:25, R:35, N:25};
+const RANK_ORDER = {N:0,R:1,SR:2,SSR:3,UR:4};
+
+/* ============================================================
+   出題データ（30問・すべて5択・同じカテゴリでそろえてある）
+   ============================================================ */
+const QUESTIONS=[
+ {era:"縄文時代",q:"縄文時代の人々が、食べ物ののこりかすや貝がらを捨てた場所を何という？",a:"貝塚",d:["竪穴住居","高床倉庫","環濠集落","前方後円墳"]},
+ {era:"弥生時代",q:"米づくり（稲作）が大陸から本格的に伝わったのは何時代？",a:"弥生時代",d:["縄文時代","古墳時代","飛鳥時代","奈良時代"]},
+ {era:"弥生時代",q:"弥生時代に、しゅうかくした米をたくわえるためつくられた建物は？",a:"高床倉庫",d:["竪穴住居","寝殿造","正倉院","校倉造"]},
+ {era:"弥生時代",q:"中国の歴史書「魏志倭人伝」に登場する、邪馬台国を治めた女王はだれ？",a:"卑弥呼",d:["推古天皇","持統天皇","額田王","光明皇后"]},
+ {era:"古墳時代",q:"大王や豪族が、自分の力を示すためにつくった大きな墓を何という？",a:"古墳",d:["貝塚","環濠集落","正倉院","寝殿造"]},
+ {era:"古墳時代",q:"古墳の頂上やまわりに置かれた、素焼きの人形や道具の焼き物を何という？",a:"埴輪",d:["土偶","銅鐸","銅鏡","須恵器"]},
+ {era:"古墳時代",q:"3世紀ごろ、奈良盆地を中心に生まれた、大王を中心とする勢力を何という？",a:"大和政権",d:["邪馬台国","鎌倉幕府","摂関政治","律令国家"]},
+ {era:"飛鳥時代",q:"聖徳太子が定めた、家がらにとらわれず能力のある人を役人に取り立てる制度は？",a:"冠位十二階",d:["十七条の憲法","大宝律令","班田収授法","墾田永年私財法"]},
+ {era:"飛鳥時代",q:"聖徳太子が、役人の心がまえを示すために定めたものは？",a:"十七条の憲法",d:["冠位十二階","御成敗式目","大宝律令","武家諸法度"]},
+ {era:"飛鳥時代",q:"聖徳太子が、対等な国交を求めて中国（隋）に送った使者を何という？",a:"遣隋使",d:["遣唐使","遣新羅使","遣渤海使","朝貢使"]},
+ {era:"飛鳥時代",q:"遣隋使として隋にわたった人物はだれ？",a:"小野妹子",d:["中大兄皇子","中臣鎌足","阿倍仲麻呂","菅原道真"]},
+ {era:"飛鳥時代",q:"聖徳太子が建てたとされる、現存する世界最古の木造建築の寺は？",a:"法隆寺",d:["東大寺","唐招提寺","平等院鳳凰堂","中尊寺金色堂"]},
+ {era:"飛鳥時代",q:"645年、中大兄皇子と中臣鎌足が蘇我氏をたおして始めた政治改革を何という？",a:"大化の改新",d:["建武の新政","大政奉還","保元の乱","壬申の乱"]},
+ {era:"飛鳥時代",q:"大化の改新の中心となり、のちに天智天皇となった人物はだれ？",a:"中大兄皇子",d:["中臣鎌足","大海人皇子","聖徳太子","桓武天皇"]},
+ {era:"飛鳥時代",q:"大化の改新の功績で、天皇から「藤原」の姓をあたえられた人物はだれ？",a:"中臣鎌足",d:["中大兄皇子","藤原道長","菅原道真","坂上田村麻呂"]},
+ {era:"奈良時代",q:"710年、奈良の地につくられた律令国家の都を何という？",a:"平城京",d:["平安京","藤原京","長岡京","難波宮"]},
+ {era:"奈良時代",q:"仏教の力で国を治めようとして、東大寺に大仏をつくらせた天皇はだれ？",a:"聖武天皇",d:["桓武天皇","天智天皇","推古天皇","醍醐天皇"]},
+ {era:"奈良時代",q:"東大寺の大仏づくりに協力し、橋や道路もつくって仏教を広めた僧はだれ？",a:"行基",d:["鑑真","空海","最澄","道元"]},
+ {era:"奈良時代",q:"何度も遭難しながら日本にわたり、正しい仏教のきまりを伝えた中国の僧はだれ？",a:"鑑真",d:["行基","空海","最澄","法然"]},
+ {era:"奈良時代",q:"鑑真が奈良に建てた寺を何という？",a:"唐招提寺",d:["東大寺","法隆寺","延暦寺","平等院"]},
+ {era:"奈良時代",q:"712年につくられた、現存する日本で最も古い歴史書は？",a:"古事記",d:["日本書紀","風土記","万葉集","懐風藻"]},
+ {era:"奈良時代",q:"天皇や貴族から農民や兵士まで、はば広い人々の和歌を集めた奈良時代の歌集は？",a:"万葉集",d:["古今和歌集","新古今和歌集","懐風藻","竹取物語"]},
+ {era:"平安時代",q:"794年、桓武天皇が政治を立て直すために京都にうつした都を何という？",a:"平安京",d:["平城京","藤原京","長岡京","難波宮"]},
+ {era:"平安時代",q:"桓武天皇に征夷大将軍に任じられ、東北の蝦夷（えみし）をおさえた人物はだれ？",a:"坂上田村麻呂",d:["藤原道長","平将門","源義家","菅原道真"]},
+ {era:"平安時代",q:"むすめを次々と天皇のきさきにして力をにぎり、「この世をば…」とうたった人物は？",a:"藤原道長",d:["中臣鎌足","菅原道真","平清盛","坂上田村麻呂"]},
+ {era:"平安時代",q:"摂政や関白の位について、藤原氏が天皇に代わって行った政治を何という？",a:"摂関政治",d:["院政","執権政治","律令政治","幕府政治"]},
+ {era:"平安時代",q:"平安時代、漢字をもとにして日本で生まれた、書きやすい文字を何という？",a:"仮名文字",d:["くさび形文字","甲骨文字","ローマ字","アルファベット"]},
+ {era:"平安時代",q:"紫式部が書いた、光源氏を主人公とする平安時代の長編物語は？",a:"源氏物語",d:["枕草子","竹取物語","平家物語","徒然草"]},
+ {era:"平安時代",q:"宮中での見聞や感想をつづった随筆「枕草子」を書いた女性はだれ？",a:"清少納言",d:["紫式部","小野小町","額田王","和泉式部"]},
+ {era:"平安時代",q:"遣唐使の廃止を提案し、のちに大宰府に流されて「学問の神様」とまつられた人物は？",a:"菅原道真",d:["坂上田村麻呂","藤原道長","小野妹子","阿倍仲麻呂"]}
+];
+
+/* ============================================================
+   ゲーム進行
+   ============================================================ */
+const IDX_LABELS=["A","B","C","D","E"];
+let order=[], cur=0, score=0, answered=false;
+let tickets=0;
+let owned={};      // {catId: count}
+let colReturnTo="title";
+
+/* --- localStorage は使えれば使う（ローカルで開いたとき用）。だめでもメモリで続行 --- */
+function loadOwned(){
+  try{ const s=localStorage.getItem("nyanko_rekishi_owned"); if(s) owned=JSON.parse(s)||{}; }catch(e){}
+}
+function saveOwned(){
+  try{ localStorage.setItem("nyanko_rekishi_owned", JSON.stringify(owned)); }catch(e){}
+}
+function ownedCount(){ return Object.keys(owned).filter(k=>owned[k]>0).length; }
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* --- 音（あれば鳴らす／なくても動く） --- */
+let AC=null;
+function beep(type){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const now=AC.currentTime;
+    const play=(f,t,dur,wave)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=wave||"sine";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,now+t);g.gain.exponentialRampToValueAtTime(.2,now+t+.02);g.gain.exponentialRampToValueAtTime(.0001,now+t+dur);o.start(now+t);o.stop(now+t+dur+.02);};
+    if(type==="ok"){play(660,0,.14);play(880,.09,.18);}
+    else if(type==="ng"){play(180,0,.28,"sawtooth");}
+    else if(type==="UR"){[523,659,784,1046,1318].forEach((f,i)=>play(f,i*.11,.4));}
+    else if(type==="SSR"){[523,659,784,1046].forEach((f,i)=>play(f,i*.1,.34));}
+    else if(type==="SR"){[523,784,1046].forEach((f,i)=>play(f,i*.09,.28));}
+    else{play(523,0,.16);play(784,.08,.22);}
+  }catch(e){}
+}
+
+function show(sec){
+  ["title","quiz","result","gacha","collection"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById(sec).classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function startQuiz(){
+  order = shuffle([...Array(QUESTIONS.length).keys()]);
+  cur=0; score=0;
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  const q=QUESTIONS[order[cur]];
+  document.getElementById("qCounter").textContent=`第${cur+1}問 / ${QUESTIONS.length}`;
+  document.getElementById("qScore").textContent=`正解 ${score}`;
+  document.getElementById("qBar").style.width=`${(cur/QUESTIONS.length)*100}%`;
+  document.getElementById("qEra").textContent=q.era;
+  document.getElementById("qText").textContent=q.q;
+  const opts=shuffle([q.a, ...q.d]);
+  const box=document.getElementById("qChoices");
+  box.innerHTML="";
+  opts.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML=`<span class="idx">${IDX_LABELS[i]}</span><span>${opt}</span>`;
+    b.onclick=()=>choose(b,opt,q.a,box);
+    box.appendChild(b);
+  });
+  document.getElementById("qFeedback").classList.add("hidden");
+  document.getElementById("qNext").classList.add("hidden");
+}
+
+function choose(btn,opt,ans,box){
+  if(answered) return;
+  answered=true;
+  const correct = opt===ans;
+  if(correct){ score++; beep("ok"); } else { beep("ng"); }
+  [...box.children].forEach(c=>{
+    const label=c.querySelector("span:last-child").textContent;
+    c.setAttribute("disabled","");
+    if(label===ans) c.classList.add("correct");
+    else if(c===btn) c.classList.add("wrong");
+    else c.classList.add("dim");
+  });
+  const fb=document.getElementById("qFeedback");
+  fb.className="feedback "+(correct?"ok":"ng");
+  fb.innerHTML = correct
+    ? `<span class="mk">◎</span><div>せいかい！<small>答え：${ans}</small></div>`
+    : `<span class="mk">×</span><div>ざんねん…<small>正しい答えは「${ans}」</small></div>`;
+  fb.classList.remove("hidden");
+  document.getElementById("qScore").textContent=`正解 ${score}`;
+  const nx=document.getElementById("qNext");
+  nx.textContent = (cur===QUESTIONS.length-1) ? "けっかを見る →" : "つぎへ →";
+  nx.classList.remove("hidden");
+}
+
+function nextQuestion(){
+  cur++;
+  if(cur>=QUESTIONS.length){ showResult(); }
+  else renderQuestion();
+}
+
+function showResult(){
+  show("result");
+  document.getElementById("rScore").textContent=score;
+  let rank,msg;
+  if(score>=27){rank="🏆 ネコはかせ";msg="かんぺきに近い！すごい！";}
+  else if(score>=21){rank="🎓 れきし名人";msg="よく覚えているね！";}
+  else if(score>=15){rank="⭐ なかなかやるネコ";msg="いい調子！もう一歩！";}
+  else if(score>=8){rank="🐾 みならいネコ";msg="ふくしゅうでもっと伸びるよ。";}
+  else {rank="🥚 これからネコ";msg="まんがをもう一度読んで挑戦だ！";}
+  document.getElementById("rRank").textContent=rank;
+  document.getElementById("rMsg").textContent=msg;
+  tickets = score>=24 ? 3 : (score>=15 ? 2 : 1);   // 最大3枚
+  document.getElementById("rTickets").textContent=tickets;
+}
+
+/* ---------------- ガチャ ---------------- */
+function rollRarity(){
+  const r=Math.random()*100; let acc=0;
+  for(const k of ["UR","SSR","SR","R","N"]){ acc+=RARITY_ODDS[k]; if(r<acc) return k; }
+  return "N";
+}
+function pullOne(){
+  const rarity=rollRarity();
+  const pool=CATS.filter(c=>c.rarity===rarity);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function goGacha(){
+  show("gacha");
+  refreshGacha();
+  gachaIdle();
+}
+function refreshGacha(){
+  document.getElementById("gTickets").textContent=tickets;
+  document.getElementById("gCount").textContent=ownedCount();
+}
+function gachaIdle(){
+  const stage=document.getElementById("gStage");
+  if(tickets>0){
+    stage.innerHTML=`<div class="capsule"><svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="#F3EAD6" stroke="${INK}" stroke-width="6"/>
+        <path d="M8,60 a52,52 0 0 1 104,0 Z" fill="#E24A3B" stroke="${INK}" stroke-width="6"/>
+        <circle cx="60" cy="60" r="12" fill="#fff" stroke="${INK}" stroke-width="5"/>
+      </svg></div>
+      <p style="font-weight:700">ガチャチケットで ネコを引こう！</p>`;
+    const btns=document.getElementById("gButtons");
+    btns.innerHTML="";
+    const b=document.createElement("button");
+    b.className="btn gold"; b.textContent="🎫 1回ひく";
+    b.onclick=doPull; btns.appendChild(b);
+    const b2=document.createElement("button");
+    b2.className="btn ghost small"; b2.textContent="🐾 アルバムを見る";
+    b2.onclick=()=>showCollection("gacha"); btns.appendChild(b2);
+  }else{
+    stage.innerHTML=`<div style="font-size:3rem">🎉</div><p style="font-weight:700">チケットをぜんぶ使ったよ！<br>アルバムは ${ownedCount()}／20 体！</p>`;
+    const btns=document.getElementById("gButtons");
+    btns.innerHTML="";
+    const b=document.createElement("button");
+    b.className="btn gold"; b.textContent="🐾 アルバムを見る";
+    b.onclick=()=>showCollection("gacha"); btns.appendChild(b);
+    const b2=document.createElement("button");
+    b2.className="btn ghost small"; b2.textContent="もういちどクイズに挑戦";
+    b2.onclick=restart; btns.appendChild(b2);
+  }
+}
+
+function doPull(){
+  if(tickets<=0) return;
+  tickets--;
+  const cat=pullOne();
+  const isNew = !owned[cat.id];
+  owned[cat.id]=(owned[cat.id]||0)+1;
+  saveOwned();
+  refreshGacha();
+
+  const stage=document.getElementById("gStage");
+  const btns=document.getElementById("gButtons");
+  btns.innerHTML="";
+  // カプセルがゆれる → 開く
+  stage.innerHTML=`<div class="capsule shake"><svg viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="#F3EAD6" stroke="${INK}" stroke-width="6"/>
+      <path d="M8,60 a52,52 0 0 1 104,0 Z" fill="#E24A3B" stroke="${INK}" stroke-width="6"/>
+      <circle cx="60" cy="60" r="12" fill="#fff" stroke="${INK}" stroke-width="5"/>
+    </svg></div><p style="font-weight:700">なにが出るかな…？</p>`;
+
+  setTimeout(()=>{
+    beep(cat.rarity);
+    stage.innerHTML=`
+      <div class="reveal cat-big">${catSVG(cat)}</div>
+      <div class="cat-name">${cat.name}${isNew?'<span class="new-badge">NEW!</span>':'<span class="dupe-badge">だぶり</span>'}</div>
+      <div><span class="rarity r-${cat.rarity}">${cat.rarity}</span></div>
+      <div class="cat-desc">${cat.desc}</div>`;
+    // キラキラ
+    for(let i=0;i<10;i++){
+      const s=document.createElement("span");
+      s.className="sparkle"; s.textContent = cat.rarity==="UR"?"🌈":(RANK_ORDER[cat.rarity]>=2?"✨":"⭐");
+      s.style.left=(20+Math.random()*60)+"%"; s.style.top=(10+Math.random()*50)+"%";
+      s.style.animationDelay=(Math.random()*.3)+"s";
+      stage.appendChild(s);
+    }
+    // ボタン
+    if(tickets>0){
+      const b=document.createElement("button");
+      b.className="btn gold"; b.innerHTML=`🎫 もう1回ひく（のこり ${tickets}枚）`;
+      b.onclick=doPull; btns.appendChild(b);
+    }else{
+      const b=document.createElement("button");
+      b.className="btn primary"; b.textContent="🎉 ぜんぶ引きおわり！アルバムを見る";
+      b.onclick=()=>showCollection("gacha"); btns.appendChild(b);
+    }
+    const b2=document.createElement("button");
+    b2.className="btn ghost small"; b2.textContent="🐾 アルバムを見る";
+    b2.onclick=()=>showCollection("gacha"); btns.appendChild(b2);
+  }, 750);
+}
+
+/* ---------------- アルバム（図鑑） ---------------- */
+function showCollection(from){
+  colReturnTo = from || "title";
+  const grid=document.getElementById("cGrid");
+  grid.innerHTML="";
+  // レア度順→ID順にならべる
+  const sorted=[...CATS].sort((a,b)=> RANK_ORDER[a.rarity]-RANK_ORDER[b.rarity] || a.id-b.id);
+  sorted.forEach(cat=>{
+    const has = owned[cat.id]>0;
+    const cell=document.createElement("div");
+    cell.className="cell"+(has?"":" locked");
+    const cnt = has&&owned[cat.id]>1 ? ` ×${owned[cat.id]}` : "";
+    cell.innerHTML = has
+      ? `<span class="rt r-${cat.rarity}">${cat.rarity}</span>${catSVG(cat)}<div class="cn">${cat.name}${cnt}</div>`
+      : `<div class="qmark">？</div><div class="cn">？？？</div>`;
+    grid.appendChild(cell);
+  });
+  const n=ownedCount();
+  document.getElementById("cCount").textContent=n;
+  document.getElementById("titleCount").textContent=n;
+  document.getElementById("cComplete").classList.toggle("hidden", n<CATS.length);
+  setStatus("");
+  show("collection");
+}
+
+function setStatus(msg){
+  const el=document.getElementById("saveStatus");
+  if(el) el.textContent=msg;
+}
+
+/* セーブデータの書き出し（バックアップ用ファイルをダウンロード） */
+function exportSave(){
+  try{
+    const data=JSON.stringify({app:"nyanko-rekishi", v:1, savedAt:new Date().toISOString(), owned:owned});
+    const blob=new Blob([data],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    const d=new Date();
+    const stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+    a.href=url; a.download=`nyanko-album-${stamp}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    setStatus("✔ セーブデータを書き出しました！");
+  }catch(e){ setStatus("⚠ 書き出しに失敗しました"); }
+}
+
+/* セーブデータの読み込み（バックアップから復元／合体） */
+function importSave(input){
+  const file=input.files && input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d || typeof d.owned!=="object" || d.owned===null){
+        setStatus("⚠ このファイルは読み込めませんでした"); input.value=""; return;
+      }
+      let added=0;
+      for(const k in d.owned){
+        const cnt=parseInt(d.owned[k],10)||0;
+        const before=owned[k]||0;
+        const after=Math.max(before, cnt);   // 今の記録と合体（多いほうを残す）
+        if(before<=0 && after>0) added++;
+        owned[k]=after;
+      }
+      saveOwned();
+      showCollection(colReturnTo);
+      setStatus(added>0 ? `✔ 読み込み完了！ネコが ${added} 体ふえたよ` : "✔ 読み込み完了！（新しいネコはなし）");
+    }catch(err){
+      setStatus("⚠ ファイルの読み込みに失敗しました");
+    }
+    input.value="";
+  };
+  reader.readAsText(file);
+}
+
+function backFromCollection(){
+  if(colReturnTo==="gacha"){ show("gacha"); refreshGacha(); gachaIdle(); }
+  else { show("title"); document.getElementById("titleCount").textContent=ownedCount(); }
+}
+
+function restart(){
+  show("title");
+  document.getElementById("titleCount").textContent=ownedCount();
+}
+
+/* ---------------- 初期化 ---------------- */
+loadOwned();
+document.getElementById("mascot").innerHTML = catSVG(CATS[0]);
+document.getElementById("titleCount").textContent=ownedCount();
+</script>
+</body>
+</html>
